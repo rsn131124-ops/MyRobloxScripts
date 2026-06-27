@@ -1,0 +1,183 @@
+local OrionLib = loadstring(game:HttpGet(('https://githubusercontent.com')))()
+local Window = OrionLib:MakeWindow({Name = "Universal Mobile Hub 📱", HidePremium = false, SaveConfig = true, ConfigFolder = "UniversalTest"})
+
+local PlayerTab = Window:MakeTab({
+	Name = "Игрок 🏃‍♂️",
+	Icon = "rbxassetid://4483345998",
+	PremiumOnly = false
+})
+
+local lp = game.Players.LocalPlayer
+local infJump = false
+
+PlayerTab:AddSlider({
+	Name = "Скорость бега ⚙️",
+	Min = 16,
+	Max = 300,
+	Default = 16,
+	Color = Color3.fromRGB(255,255,255),
+	Increment = 1,
+	ValueName = "спид",
+	Callback = function(Value)
+		local char = lp.Character or lp.CharacterAdded:Wait()
+		local hum = char:WaitForChild("Humanoid")
+		hum.WalkSpeed = Value
+	end    
+})
+
+PlayerTab:AddSlider({
+	Name = "Сила прыжка 🦘",
+	Min = 50,
+	Max = 300,
+	Default = 50,
+	Color = Color3.fromRGB(255,255,255),
+	Increment = 1,
+	ValueName = "джамп",
+	Callback = function(Value)
+		local char = lp.Character or lp.CharacterAdded:Wait()
+		local hum = char:WaitForChild("Humanoid")
+		hum.JumpPower = Value
+	end    
+})
+
+PlayerTab:AddToggle({
+	Name = "Бесконечный прыжок ☁️",
+	Default = false,
+	Callback = function(Value)
+		infJump = Value
+	end    
+})
+
+game:GetService("UserInputService").JumpRequest:Connect(function()
+	if infJump then
+		local char = lp.Character
+		if char then
+			local hum = char:FindFirstChildOfClass("Humanoid")
+			if hum then
+				hum:ChangeState("Jumping")
+			end
+		end
+	end
+end)
+
+local FlyTab = Window:MakeTab({
+	Name = "Полет 🚀",
+	Icon = "rbxassetid://4483345998",
+	PremiumOnly = false
+})
+
+local flying = false
+local flySpeed = 50
+
+FlyTab:AddToggle({
+	Name = "Включить Полет 🦅",
+	Default = false,
+	Callback = function(Value)
+		flying = Value
+		if flying then
+			local char = lp.Character or lp.CharacterAdded:Wait()
+			local hrp = char:WaitForChild("HumanoidRootPart")
+			local bg = Instance.new("BodyGyro", hrp)
+			bg.P = 9e4
+			bg.maxTorque = Vector3.new(9e9, 9e9, 9e9)
+			bg.cframe = hrp.CFrame
+			local bv = Instance.new("BodyVelocity", hrp)
+			bv.velocity = Vector3.new(0, 0.1, 0)
+			bv.maxForce = Vector3.new(9e9, 9e9, 9e9)
+			
+			task.spawn(function()
+				while flying and char and hrp do
+					local cam = workspace.CurrentCamera
+					bv.velocity = cam.CFrame.LookVector * flySpeed
+					bg.cframe = cam.CFrame
+					task.wait()
+				end
+				bg:Destroy()
+				bv:Destroy()
+			end)
+		end
+	end    
+})
+
+FlyTab:AddSlider({
+	Name = "Скорость полета ⚙️",
+	Min = 10,
+	Max = 200,
+	Default = 50,
+	Color = Color3.fromRGB(255,255,255),
+	Increment = 1,
+	ValueName = "спид",
+	Callback = function(Value)
+		flySpeed = Value
+	end    
+})
+
+local WorldTab = Window:MakeTab({
+	Name = "Мир 🌍",
+	Icon = "rbxassetid://4483345998",
+	PremiumOnly = false
+})
+
+WorldTab:AddSlider({
+	Name = "Гравитация 🪐",
+	Min = 0,
+	Max = 196,
+	Default = 196,
+	Color = Color3.fromRGB(255,255,255),
+	Increment = 1,
+	ValueName = "грав",
+	Callback = function(Value)
+		workspace.Gravity = Value
+	end    
+})
+
+WorldTab:AddButton({
+	Name = "Подсветить игроков (ESP) 👁️",
+	Callback = function()
+		for _, v in pairs(game.Players:GetPlayers()) do
+			if v ~= lp and v.Character and not v.Character:FindFirstChild("Highlight") then
+				local hl = Instance.new("Highlight")
+				hl.Parent = v.Character
+				hl.FillColor = Color3.fromRGB(255, 0, 0)
+				hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+			end
+		end
+	end    
+})
+
+local FunTab = Window:MakeTab({
+	Name = "Разное 🎲",
+	Icon = "rbxassetid://4483345998",
+	PremiumOnly = false
+})
+
+FunTab:AddButton({
+	Name = "Случайная скорость бега 🎰",
+	Callback = function()
+		local randomSpeed = math.random(16, 250)
+		local char = lp.Character or lp.CharacterAdded:Wait()
+		local hum = char:WaitForChild("Humanoid")
+		hum.WalkSpeed = randomSpeed
+		OrionLib:MakeNotification({
+			Name = "Скорость",
+			Content = "Твоя скорость бега: " .. tostring(randomSpeed),
+			Image = "rbxassetid://4483345998",
+			Time = 3
+		})
+	end    
+})
+
+FunTab:AddButton({
+	Name = "Рандомное число 🔢",
+	Callback = function()
+		local rand = math.random(1, 1000000)
+		OrionLib:MakeNotification({
+			Name = "Генератор",
+			Content = "Число: " .. tostring(rand),
+			Image = "rbxassetid://4483345998",
+			Time = 3
+		})
+	end    
+})
+
+OrionLib:Init()
